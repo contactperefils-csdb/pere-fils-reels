@@ -1,0 +1,21 @@
+import sys, math; sys.path.insert(0, '/home/claude/c3d')
+from base import *
+reset(); studio(wall=(0.47,0.40,0.34,1), side=False)
+# miroir rond cadre doré embué, vasque blanche sur meuble bois, robinet noir, savon
+cyl('miroir', (0,1.13,1.55), 0.38, 0.02, mat('mir', (0.85,0.85,0.85,1), 0.38, 1.0), rot=(math.radians(90),0,0), verts=96)
+torus('cadre', (0,1.12,1.55), 0.385, 0.018, mat('or', OR, 0.25, 1.0), rot=(math.radians(90),0,0))
+box('meuble', (0,0.9,0.6), (1.1,0.5,0.5), wood(), bevel=0.01)
+box('plan', (0,0.9,0.86), (1.14,0.52,0.03), mat('plan', CREME, 0.4))
+cyl('vasque', (0,0.88,0.92), 0.2, 0.12, mat('ceram', BLANC, 0.15, coat=1.0), verts=64)
+cyl('creux', (0,0.88,0.94), 0.175, 0.1, mat('ceram2', (0.88,0.87,0.85,1), 0.2), verts=64)
+cyl('rob', (0,1.08,0.98), 0.018, 0.22, mat('noir', CHARBON, 0.35, 0.6))
+cyl('bec', (0,1.0,1.08), 0.014, 0.17, mat('noir2', CHARBON, 0.35, 0.6), rot=(math.radians(90),0,0))
+cyl('savon', (0.38,0.95,0.94), 0.045, 0.14, mat('ambre', (0.45,0.25,0.12,1), 0.05, trans=0.7))
+# vapeur légère
+bpy.ops.mesh.primitive_cube_add(location=(0,0.85,1.25)); v=bpy.context.object; v.scale=(0.45,0.25,0.3)
+vm=bpy.data.materials.new('vap'); vm.use_nodes=True; nt=vm.node_tree; nt.nodes.remove(nt.nodes['Principled BSDF'])
+vol=nt.nodes.new('ShaderNodeVolumePrincipled'); vol.inputs['Density'].default_value=0.25; vol.inputs['Color'].default_value=(1,1,1,1)
+nt.links.new(vol.outputs[0], nt.nodes['Material Output'].inputs['Volume']); v.data.materials.append(vm)
+lights(key=280, fill=60)
+camera((0.2,-1.3,1.35), (0,1.0,1.3), lens=42, dof=5)
+render(sys.argv[-1], samples=int(sys.argv[-2]))

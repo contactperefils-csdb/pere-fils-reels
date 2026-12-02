@@ -1,0 +1,20 @@
+import sys, math; sys.path.insert(0, '/home/claude/c3d')
+from base import *
+reset(); studio(wall=(0.47,0.40,0.34,1), side=False)
+# deux radiateurs côte à côte : à gauche électrique (câble + boîtier), à droite à eau (deux tuyaux + robinets dorés)
+def ech(x0, mt):
+    for x in (x0-0.2, x0+0.2): cyl('m', (x,1.04,1.0), 0.022, 1.1, mt)
+    for k in range(9): cyl('b', (x0,1.04,0.52+k*0.115), 0.011, 0.4, mt, rot=(0, math.radians(90), 0))
+ech(-0.38, mat('anth', (0.22,0.21,0.21,1), 0.35, 0.6))
+ech(0.38, mat('blanc', BLANC, 0.25, coat=0.8))
+box('boitier', (-0.18,1.02,0.38), (0.09,0.06,0.14), mat('bt', (0.22,0.21,0.21,1), 0.4), bevel=0.008)
+tube('cable', [(-0.18,1.02,0.31),(-0.18,1.05,0.2),(-0.1,1.09,0.12),(0.0,1.09,0.12)], 0.007, mat('cab', BLANC, 0.5))
+box('prise', (0.02,1.095,0.12), (0.07,0.01,0.07), mat('pr', BLANC, 0.4), bevel=0.005)
+gm = mat('or', OR, 0.25, 1.0)
+for x in (0.18, 0.58):
+    tube('tuyau', [(x,1.04,0.46),(x,1.04,0.25),(x,1.1,0.12),(x,1.1,0.0)], 0.012, mat('cu', (0.78,0.55,0.38,1), 0.3, 1.0))
+    cyl('vanne', (x,1.04,0.37), 0.022, 0.06, gm)
+    cyl('tete', (x,1.0,0.37), 0.02, 0.05, gm, rot=(math.radians(90),0,0))
+lights(key=300, fill=70)
+camera((0.0,-1.55,1.0), (0,1.0,0.75), lens=42, dof=6)
+render(sys.argv[-1], samples=int(sys.argv[-2]))
